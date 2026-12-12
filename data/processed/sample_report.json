@@ -1,0 +1,175 @@
+{
+  "seed": 28,
+  "max_per_day": 60000,
+  "min_per_class": 1000,
+  "label_column": "str_label",
+  "features": [
+    "flw_duration",
+    "fwd_pkt_len_total",
+    "bwd_pkt_len_total",
+    "flw_iat_min",
+    "bwd_iat_min",
+    "bwd_iat_max",
+    "bwd_iat_total",
+    "flw_pkts_s",
+    "down_up_ratio",
+    "fin_flag_cnt",
+    "rst_flag_cnt",
+    "fwd_init_win_bytes",
+    "bwd_init_win_bytes",
+    "total_tcp_retrans_cnt",
+    "bwd_tcp_retrans_cnt",
+    "bwd_pkt_bulk_avg",
+    "bwd_bulk_rate_avg"
+  ],
+  "sentinels": [
+    {
+      "column": "flw_pkts_s",
+      "value": -1.0,
+      "replacement": 0.0,
+      "reason": "-1 marca taxa indefinida em fluxos de um pacote (flw_duration = 0). A informação continua em flw_duration, e a troca permite aplicar log1p."
+    }
+  ],
+  "days": [
+    {
+      "name": "day2",
+      "label": "Dia 2",
+      "description": "Só tráfego benigno",
+      "source_file": "day2-recommended.parquet",
+      "rows_original": 1579958,
+      "sentinels_replaced": {
+        "flw_pkts_s": 2144
+      },
+      "inf_values": 0,
+      "rows_dropped_nan": 0,
+      "rows_sampled": 60000,
+      "classes": [
+        {
+          "class": "Benign",
+          "original": 1579958,
+          "sampled": 60000
+        }
+      ]
+    },
+    {
+      "name": "day3",
+      "label": "Dia 3",
+      "description": "DoS 1-1 (um atacante, uma vítima)",
+      "source_file": "day3-recommended.parquet",
+      "rows_original": 5399575,
+      "sentinels_replaced": {
+        "flw_pkts_s": 699717
+      },
+      "inf_values": 0,
+      "rows_dropped_nan": 0,
+      "rows_sampled": 60000,
+      "classes": [
+        {
+          "class": "Benign",
+          "original": 1567477,
+          "sampled": 17414
+        },
+        {
+          "class": "DoS ACK",
+          "original": 532559,
+          "sampled": 5916
+        },
+        {
+          "class": "DoS FIN",
+          "original": 553806,
+          "sampled": 6152
+        },
+        {
+          "class": "DoS ICMP",
+          "original": 15,
+          "sampled": 15
+        },
+        {
+          "class": "DoS PSH",
+          "original": 553737,
+          "sampled": 6152
+        },
+        {
+          "class": "DoS RST",
+          "original": 554086,
+          "sampled": 6156
+        },
+        {
+          "class": "DoS SYN",
+          "original": 530556,
+          "sampled": 5894
+        },
+        {
+          "class": "DoS UDP",
+          "original": 554883,
+          "sampled": 6164
+        },
+        {
+          "class": "DoS URG",
+          "original": 552456,
+          "sampled": 6137
+        }
+      ]
+    },
+    {
+      "name": "day4",
+      "label": "Dia 4",
+      "description": "DDoS N-1 (quatro atacantes, uma vítima)",
+      "source_file": "day4-recommended.parquet",
+      "rows_original": 6597780,
+      "sentinels_replaced": {
+        "flw_pkts_s": 279710
+      },
+      "inf_values": 0,
+      "rows_dropped_nan": 0,
+      "rows_sampled": 60000,
+      "classes": [
+        {
+          "class": "Benign",
+          "original": 1563272,
+          "sampled": 14213
+        },
+        {
+          "class": "DDoS ACK",
+          "original": 676382,
+          "sampled": 6150
+        },
+        {
+          "class": "DDoS FIN",
+          "original": 735005,
+          "sampled": 6682
+        },
+        {
+          "class": "DDoS ICMP",
+          "original": 15,
+          "sampled": 15
+        },
+        {
+          "class": "DDoS PSH",
+          "original": 732882,
+          "sampled": 6663
+        },
+        {
+          "class": "DDoS RST",
+          "original": 733539,
+          "sampled": 6669
+        },
+        {
+          "class": "DDoS SYN",
+          "original": 672706,
+          "sampled": 6116
+        },
+        {
+          "class": "DDoS UDP",
+          "original": 752468,
+          "sampled": 6841
+        },
+        {
+          "class": "DDoS URG",
+          "original": 731511,
+          "sampled": 6651
+        }
+      ]
+    }
+  ]
+}

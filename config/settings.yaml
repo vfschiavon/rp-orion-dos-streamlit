@@ -1,0 +1,82 @@
+# Configuração central do app: caminhos, colunas, semente e amostragem.
+# Caminhos relativos são resolvidos a partir da raiz do repositório.
+
+seed: 28
+
+paths:
+  raw_dir: data/raw
+  sample_file: data/processed/orion_sample.parquet
+  report_file: data/processed/sample_report.json
+  features_file: config/features.yaml
+
+# Um arquivo bruto por dia, procurado em raw_dir na ordem de "files"
+# (Parquet do pré-carregamento ou CSV oficial, compactado ou não).
+# O papel de cada dia é definido em "protocol" (abaixo).
+days:
+  - name: day2
+    label: Dia 2
+    description: Só tráfego benigno
+    files: [day2-recommended.parquet, day2-full.parquet, day2.csv.zst, day2.csv]
+  - name: day3
+    label: Dia 3
+    description: DoS 1-1 (um atacante, uma vítima)
+    files: [day3-recommended.parquet, day3-full.parquet, day3.csv.zst, day3.csv]
+  - name: day4
+    label: Dia 4
+    description: DDoS N-1 (quatro atacantes, uma vítima)
+    files: [day4-recommended.parquet, day4-full.parquet, day4.csv.zst, day4.csv]
+
+# Divisão dos dados (a mesma em todo o app): cada abordagem treina num dia
+# anterior ao teste, e os dois modelos são testados no mesmo dia inteiro.
+protocol:
+  unsupervised_day: day2   # só benigno: treino e calibração do limiar do não supervisionado
+  supervised_day: day3     # benigno + DoS: treino do supervisionado
+  test_day: day4           # benigno + DDoS: teste dos dois
+  calibration_size: 0.20   # fração do Dia 2, sorteada, reservada para calibrar o limiar
+
+columns:
+  label: str_label        # rótulo multiclasse do dataset
+  benign_value: Benign    # valor de str_label para tráfego benigno
+  day: day                # criada pelo prepare_data.py (os dias vêm em arquivos separados)
+  # Colunas que descrevem a captura, não o tráfego: nunca podem ser features.
+  identifiers: [flw_id, timestamp, src_ip, dst_ip, src_port, dst_port]
+
+# Valores sentinela substituídos antes da amostragem (registrados no relatório).
+sentinels:
+  - column: flw_pkts_s
+    value: -1
+    replacement: 0
+    reason: >-
+      -1 marca taxa indefinida em fluxos de um pacote (flw_duration = 0).
+      A informação continua em flw_duration, e a troca permite aplicar log1p.
+
+# Vetores de ataque. A opção "Ataque não visto" tira o vetor do treino do
+# supervisionado (DoS X no Dia 3); o teste (Dia 4) mantém a versão DDoS X.
+attack_vectors:
+  ACK: [DoS ACK, DDoS ACK]
+  FIN: [DoS FIN, DDoS FIN]
+  ICMP: [DoS ICMP, DDoS ICMP]
+  PSH: [DoS PSH, DDoS PSH]
+  RST: [DoS RST, DDoS RST]
+  SYN: [DoS SYN, DDoS SYN]
+  UDP: [DoS UDP, DDoS UDP]
+  URG: [DoS URG, DDoS URG]
+
+# Subamostra principal, gerada uma vez por scripts/prepare_data.py.
+sample:
+  max_per_day: 60000    # teto por dia; se o dia tiver menos, usa todos
+  min_per_class: 1000   # piso por classe e dia; se a classe tiver menos, usa todos
+
+# Subamostras secundárias (gráficos e modelos caros), sempre estratificadas.
+secondary:
+  raincloud_points_per_class: 400
+  raincloud_density_per_class: 5000
+  pca_points: 5000
+  pca_min_per_class: 300
+  silhouette_benign: 5000
+  knn_max_train: 20000
+
+kmeans:
+  default_k: 2       # k de maior silhouette nos benignos do treino (Dia 2); gravado por scripts/prepare_data.py
+  silhouette_k_min: 2
+  silhouette_k_max: 15

@@ -1,0 +1,94 @@
+# As 17 features fixas do app: os representantes da seleção não supervisionada
+# do artigo do Orion 2026 (tabela tab:eda_subset). A seleção usou só os dias
+# benignos: filtro de variância (valor mais frequente < 99% dos fluxos) e
+# agrupamento hierárquico pela correlação de Spearman (corte em 0,3, ou seja,
+# |ρ| ≥ 0,7 dentro do grupo). Cada grupo é representado pelo seu medoide.
+# Tempos em microssegundos (CICFlowMeter); fwd = origem → destino, bwd = destino → origem.
+#
+# simulator: true  -> vira slider na aba Simulador
+# heavy_tail: true -> recebe log1p quando a opção estiver ligada (só features não negativas)
+
+- name: flw_duration
+  description: Duração do fluxo (µs)
+  simulator: true
+  heavy_tail: true
+
+- name: fwd_pkt_len_total
+  description: Total de bytes dos pacotes no sentido direto
+  simulator: true
+  heavy_tail: true
+
+- name: bwd_pkt_len_total
+  description: Total de bytes dos pacotes no sentido reverso
+  simulator: true
+  heavy_tail: true
+
+- name: flw_iat_min
+  description: Menor intervalo entre chegadas de pacotes no fluxo (µs)
+  simulator: false
+  heavy_tail: true
+
+- name: bwd_iat_min
+  description: Menor intervalo entre chegadas no sentido reverso (µs)
+  simulator: false
+  heavy_tail: true
+
+- name: bwd_iat_max
+  description: Maior intervalo entre chegadas no sentido reverso (µs)
+  simulator: false
+  heavy_tail: true
+
+- name: bwd_iat_total
+  description: Soma dos intervalos entre chegadas no sentido reverso (µs)
+  simulator: false
+  heavy_tail: true
+
+- name: flw_pkts_s
+  description: Taxa de pacotes do fluxo (pacotes/s); -1 (fluxo de um pacote) vira 0 na preparação
+  simulator: true
+  heavy_tail: true
+
+- name: down_up_ratio
+  description: Razão entre pacotes do sentido reverso e do sentido direto
+  simulator: false
+  heavy_tail: true
+
+- name: fin_flag_cnt
+  description: Número de pacotes com a flag FIN
+  simulator: true
+  heavy_tail: false
+
+- name: rst_flag_cnt
+  description: Número de pacotes com a flag RST
+  simulator: true
+  heavy_tail: false
+
+- name: fwd_init_win_bytes
+  description: Janela TCP inicial no sentido direto (bytes)
+  simulator: false
+  heavy_tail: false
+
+- name: bwd_init_win_bytes
+  description: Janela TCP inicial no sentido reverso (bytes)
+  simulator: false
+  heavy_tail: false
+
+- name: total_tcp_retrans_cnt
+  description: Total de retransmissões TCP no fluxo
+  simulator: false
+  heavy_tail: false
+
+- name: bwd_tcp_retrans_cnt
+  description: Retransmissões TCP no sentido reverso
+  simulator: false
+  heavy_tail: false
+
+- name: bwd_pkt_bulk_avg
+  description: Média de pacotes por transferência em bloco (bulk) no sentido reverso
+  simulator: false
+  heavy_tail: true
+
+- name: bwd_bulk_rate_avg
+  description: Taxa média das transferências em bloco no sentido reverso (bytes/s)
+  simulator: false
+  heavy_tail: true

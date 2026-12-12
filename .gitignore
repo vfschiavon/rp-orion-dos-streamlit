@@ -1,0 +1,12 @@
+# Dados brutos (não versionados; a subamostra em data/processed/ é versionada)
+data/raw/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editores e SO
+.vscode/
+.idea/
+.DS_Store
